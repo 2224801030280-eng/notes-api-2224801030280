@@ -12,5 +12,6 @@ const noteSchema = new Schema(
 );
 
 noteSchema.index({ tags: 1 });
+noteSchema.index({ owner: 1, tags: 1 });
 
 module.exports = model('Note', noteSchema);

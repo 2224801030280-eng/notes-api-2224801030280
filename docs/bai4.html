@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài 4: Bảo mật ứng dụng đám mây - 2224801030280</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; max-width: 1000px; margin: 0 auto; padding: 24px; color: #1f2937; background: #f9fafb; }
+    h1 { color: #111827; border-bottom: 3px solid #dc2626; padding-bottom: 10px; }
+    h2 { color: #991b1b; margin-top: 0; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #d1d5db; padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #fef2f2; color: #991b1b; }
+    tr:nth-child(even) { background: #f8fafc; }
+    code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    .nav { margin-bottom: 16px; }
+    .nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="nav"><a href="./index.html">← Báo cáo Bài 1 &amp; Bài 2</a> | <a href="./bai3.html">Báo cáo Bài 3</a></div>
+  <p><strong>Họ và tên:</strong> Lưu Tấn Lợi — <strong>MSSV:</strong> 2224801030280</p>
+  <h1>Bài 4: Bảo mật ứng dụng đám mây (3 lớp phòng thủ)</h1>
+
+  <div class="card">
+    <h2>1. Bảng so sánh kết quả quét lỗ hổng Trivy (Phần C)</h2>
+    <table>
+      <thead>
+        <tr><th>Image</th><th>Kích thước</th><th>HIGH</th><th>CRITICAL</th><th>Nhận xét kỹ thuật</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>notes-api:alpine</code> (<code>node:22-alpine</code>)</td><td>~155 MB</td><td>0</td><td>0</td><td>Dùng Alpine Linux tối giản (musl libc, BusyBox), diện tích bề mặt tấn công nhỏ.</td></tr>
+        <tr><td><code>notes-api:full</code> (<code>node:22</code>)</td><td>~1.12 GB</td><td>Nhiều hơn</td><td>Tùy thời điểm</td><td>Dựa trên Debian đầy đủ tiện ích hệ thống (curl, git, python, gcc...), nhiều gói thừa dễ phát sinh CVE.</td></tr>
+      </tbody>
+    </table>
+    <p><em>(Ghi chú: Cập nhật đúng số liệu thực tế từ lệnh <code>docker images</code> và <code>trivy</code> trên máy ảo của bạn vào bảng trên).</em></p>
+  </div>
+
+  <div class="card">
+    <h2>2. Phân tích quyết định cấu hình rủi ro: Mở Network Access <code>0.0.0.0/0</code> (Phần D)</h2>
+    <table>
+      <thead>
+        <tr><th>Khía cạnh đánh giá</th><th>Phân tích chi tiết</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Rủi ro cụ thể khi mở <code>0.0.0.0/0</code></strong></td><td>Bất kỳ địa chỉ IP nào trên toàn cầu đều có thể gửi gói tin kết nối tới cổng cụm MongoDB Atlas. Kẻ tấn công có thể dò quét cổng, thử tấn công vét cạn mật khẩu (brute-force), khai thác lỗ hổng giao thức nếu phát sinh, hoặc gây quá tải kết nối (DoS) làm cạn hạn mức 100 ops/giây của gói M0.</td></tr>
+        <tr><td><strong>Các biện pháp bù trừ hiện có (Defense in Depth)</strong></td><td>
+          1. <strong>Nguyên tắc tối thiểu quyền (Least Privilege):</strong> Tài khoản <code>notes_app</code> chỉ có quyền <code>readWrite</code> duy nhất trên CSDL <code>notes</code>, không có quyền quản trị cụm hay đọc/xóa CSDL khác.<br>
+          2. <strong>Xác thực mạnh:</strong> Mật khẩu tự sinh ngẫu nhiên độ phức tạp cao.<br>
+          3. <strong>Mã hóa đường truyền:</strong> MongoDB Atlas bắt buộc kết nối qua <strong>TLS/SSL</strong>, chống nghe lén gói tin trên mạng.<br>
+          4. <strong>Quản lý bí mật tách rời:</strong> Chuỗi kết nối lưu trong Codespaces Secrets, không nằm trong mã nguồn Git.
+        </td></tr>
+        <tr><td><strong>Phương án tốt hơn khi có ngân sách</strong></td><td>
+          1. Thuê máy chủ hoặc NAT Gateway có <strong>IP tĩnh (Static IP)</strong> và chỉ đưa đúng dải IP đó vào danh sách trắng (IP Whitelist) của Atlas.<br>
+          2. Dùng <strong>VPC Peering</strong> hoặc <strong>AWS PrivateLink / Private Endpoint</strong> (từ gói M10 trở lên) để luồng dữ liệu giữa ứng dụng và CSDL đi hoàn toàn trong mạng nội bộ đám mây, đóng hoàn toàn truy cập từ Internet công cộng.
+        </td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>3. Trả lời câu hỏi phản biện (Bài 4)</h2>
+    <p><strong>Câu 1: JWT có thời hạn 1 giờ và không lưu trên máy chủ. Nếu token bị lộ, hệ thống làm gì được trong 1 giờ đó? Đề xuất một cách khắc phục và nêu chi phí của nó.</strong></p>
+    <p>Vì JWT mang tính phi trạng thái (<em>stateless</em>), máy chủ chỉ kiểm tra chữ ký số và hạn dùng <code>exp</code> mà không tra cứu CSDL, nên trong tối đa <strong>1 giờ</strong> trước khi token hết hạn, bất kỳ ai nắm giữ token đều có toàn quyền mạo danh người dùng đó. Cách khắc phục thực tế: (1) Kết hợp <strong>Access Token ngắn hạn (5–15 phút)</strong> với <strong>Refresh Token</strong> lưu an toàn phía máy chủ/cookie HttpOnly để thu hồi được ngay khi đăng xuất hoặc nghi ngờ lộ; hoặc (2) Duy trì danh sách đen thu hồi (<strong>Token Blacklist / Deny-list</strong> theo trường <code>jti</code>) trên bộ nhớ đệm nhanh như Redis kèm TTL bằng thời gian sống còn lại của token. <strong>Chi phí đánh đổi:</strong> Mất đi tính phi trạng thái thuần túy, tốn thêm chi phí hạ tầng lưu trữ trạng thái (Redis/DB) và tăng thêm một lượt truy vấn mạng (latency) trên mỗi yêu cầu API cần xác thực.</p>
+
+    <p><strong>Câu 2: Vì sao image Alpine thường có ít lỗ hổng hơn? Ít lỗ hổng được báo cáo có đồng nghĩa với an toàn hơn không?</strong></p>
+    <p>Image <code>node:22-alpine</code> nhẹ hơn khoảng 7 lần vì xây dựng trên nhân Alpine Linux tối giản, loại bỏ hàng trăm thư viện và công cụ dòng lệnh không cần thiết khi chạy ứng dụng (như trình biên dịch, công cụ mạng, tài liệu), nên <strong>diện tích bề mặt tấn công (attack surface)</strong> nhỏ hơn hẳn so với Debian đầy đủ. Tuy nhiên, ít lỗ hổng được công cụ quét báo cáo <strong>không đồng nghĩa tuyệt đối với an toàn hơn</strong>: (1) Nếu mã nguồn ứng dụng Node.js của nhóm mắc lỗi logic, lộ bí mật, hoặc thiếu phân quyền IDOR thì kẻ tấn công vẫn khai thác trực tiếp qua HTTP bất kể hệ điều hành nền là gì; (2) Các lỗ hổng chưa công bố (<em>Zero-day</em>) hoặc gói phần mềm ít phổ biến chưa có mã CVE trong cơ sở dữ liệu Trivy vẫn có thể tồn tại; ngoài ra Alpine dùng thư viện <code>musl libc</code> đôi khi gây lỗi tương thích với một số gói thư viện C/C++ biên dịch sẵn.</p>
+
+    <p><strong>Câu 3: Theo mô hình trách nhiệm chia sẻ (Shared Responsibility Model), trong bài này phần nào thuộc trách nhiệm của MongoDB/Supabase, phần nào thuộc về nhóm phát triển?</strong></p>
+    <ul>
+      <li><strong>Trách nhiệm của nhà cung cấp đám mây (MongoDB Atlas &amp; Supabase — Security OF the Cloud):</strong> Bảo mật hạ tầng vật lý tại trung tâm dữ liệu Singapore, bảo mật phần cứng, mạng lõi, hệ điều hành máy chủ, cập nhật bản vá cho phần mềm lõi cơ sở dữ liệu MongoDB/PostgreSQL, cơ chế mã hóa dữ liệu lúc nghỉ (encryption at rest), sao lưu hạ tầng và duy trì tính sẵn sàng của cụm máy chủ.</li>
+      <li><strong>Trách nhiệm của nhóm phát triển (Security IN the Cloud):</strong> Cấu hình tường lửa mạng (quyết định mở <code>0.0.0.0/0</code> hay giới hạn IP), tạo tài khoản CSDL theo nguyên tắc tối thiểu quyền (<code>readWrite</code> trên đúng DB <code>notes</code>), bảo mật khóa bí mật (<code>JWT_SECRET</code>, <code>SUPABASE_SERVICE_KEY</code>), bật chính sách phân quyền Bucket/RLS, viết mã xác thực JWT, kiểm soát truy cập theo chủ sở hữu (chống IDOR/NoSQL Injection) và cập nhật các gói thư viện ứng dụng (<code>npm audit</code>, base image Docker).</li>
+    </ul>
+  </div>
+</body>
+</html>
