@@ -30,11 +30,11 @@
         <tr><th>Image</th><th>Kích thước</th><th>HIGH</th><th>CRITICAL</th><th>Nhận xét kỹ thuật</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>notes-api:alpine</code> (<code>node:22-alpine</code>)</td><td>~155 MB</td><td>0</td><td>0</td><td>Dùng Alpine Linux tối giản (musl libc, BusyBox), diện tích bề mặt tấn công nhỏ.</td></tr>
-        <tr><td><code>notes-api:full</code> (<code>node:22</code>)</td><td>~1.12 GB</td><td>Nhiều hơn</td><td>Tùy thời điểm</td><td>Dựa trên Debian đầy đủ tiện ích hệ thống (curl, git, python, gcc...), nhiều gói thừa dễ phát sinh CVE.</td></tr>
+        <tr><td><code>notes-api:alpine</code> (<code>node:22-alpine</code>)</td><td><strong>289 MB</strong></td><td><strong>10</strong></td><td><strong>0</strong></td><td>Hệ điều hành Alpine tối giản có <strong>0</strong> lỗ hổng OS; 10 lỗ hổng HIGH thuộc gói phụ thuộc Node.js (<code>package-lock.json</code>).</td></tr>
+        <tr><td><code>notes-api:full</code> (<code>node:22</code>)</td><td><strong>1.67 GB</strong></td><td><strong>480</strong><br><small>(470 OS + 10 npm)</small></td><td><strong>20</strong><br><small>(20 OS + 0 npm)</small></td><td>Nặng gấp ~5,8 lần bản Alpine; nền Debian chứa nhiều gói hệ thống thừa làm phát sinh thêm 470 HIGH và 20 CRITICAL.</td></tr>
       </tbody>
     </table>
-    <p><em>(Ghi chú: Cập nhật đúng số liệu thực tế từ lệnh <code>docker images</code> và <code>trivy</code> trên máy ảo của bạn vào bảng trên).</em></p>
+    <p><em>(Số liệu đo thực tế từ lệnh <code>docker images</code> và <code>aquasec/trivy:latest</code> trên GitHub Codespaces).</em></p>
   </div>
 
   <div class="card">
