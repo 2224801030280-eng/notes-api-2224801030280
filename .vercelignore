@@ -1,0 +1,7 @@
+docs
+test
+scripts
+.github
+Dockerfile
+.dockerignore
+README.md
