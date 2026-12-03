@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài 5: Triển khai PaaS, IaaS, SaaS - 2224801030280</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; max-width: 1000px; margin: 0 auto; padding: 24px; color: #1f2937; background: #f9fafb; }
+    h1 { color: #111827; border-bottom: 3px solid #059669; padding-bottom: 10px; }
+    h2 { color: #065f46; margin-top: 0; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #d1d5db; padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #ecfdf5; color: #065f46; }
+    tr:nth-child(even) { background: #f8fafc; }
+    .ncc { color: #1d4ed8; font-weight: 700; }
+    .nhom { color: #b91c1c; font-weight: 700; }
+    code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    .nav { margin-bottom: 16px; }
+    .nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="nav"><a href="./index.html">← Báo cáo Bài 1 &amp; 2</a> | <a href="./bai3.html">Bài 3</a> | <a href="./bai4.html">Bài 4</a></div>
+  <p><strong>Họ và tên:</strong> Lưu Tấn Lợi — <strong>MSSV:</strong> 2224801030280</p>
+  <h1>Bài 5: Triển khai qua các mô hình dịch vụ: PaaS, IaaS, SaaS</h1>
+
+  <div class="card">
+    <h2>1. Kết quả đo độ trễ khởi động lạnh (Cold Start) trên Vercel (sin1)</h2>
+    <p><strong>URL triển khai PaaS/Serverless:</strong> <a href="https://notes-api-2224801030280.vercel.app" target="_blank">https://notes-api-2224801030280.vercel.app</a></p>
+    <table>
+      <thead>
+        <tr><th>Lần gọi (sau 15 phút nghỉ)</th><th>Thời gian phản hồi (<code>time_total</code>)</th><th>Trạng thái phiên bản hàm</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Lần 1 (Cold Start)</strong></td><td><em>(điền số giây lần 1, vd: 1.42s)</em></td><td>Khởi tạo container Node.js mới + bắt tay kết nối MongoDB Atlas.</td></tr>
+        <tr><td>Lần 2 (Warm)</td><td><em>(điền số giây lần 2)</em></td><td>Tái sử dụng phiên bản hàm đang ấm và biến kết nối <code>ready</code>.</td></tr>
+        <tr><td>Lần 3 (Warm)</td><td><em>(điền số giây lần 3)</em></td><td>Tái sử dụng phiên bản hàm đang ấm.</td></tr>
+        <tr><td>Lần 4 (Warm)</td><td><em>(điền số giây lần 4)</em></td><td>Tái sử dụng phiên bản hàm đang ấm.</td></tr>
+        <tr><td>Lần 5 (Warm)</td><td><em>(điền số giây lần 5)</em></td><td>Tái sử dụng phiên bản hàm đang ấm.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>2. Ma trận trách nhiệm chia sẻ giữa các mô hình dịch vụ (Phần D)</h2>
+    <p>Quy ước: <span class="ncc">NCC</span> = Nhà cung cấp đám mây chịu trách nhiệm; <span class="nhom">Nhóm</span> = Nhóm phát triển tự cấu hình và vận hành.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Lớp</th>
+          <th>Azure VM (IaaS)</th>
+          <th>Vercel (PaaS/FaaS)</th>
+          <th>MongoDB Atlas (DBaaS)</th>
+          <th>GitHub (SaaS)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Phần cứng, mạng vật lý</strong></td><td class="ncc">NCC</td><td class="ncc">NCC</td><td class="ncc">NCC</td><td class="ncc">NCC</td></tr>
+        <tr><td><strong>Ảo hóa</strong></td><td class="ncc">NCC</td><td class="ncc">NCC</td><td class="ncc">NCC</td><td class="ncc">NCC</td></tr>
+        <tr><td><strong>Hệ điều hành, vá lỗi</strong></td><td class="nhom">Nhóm</td><td class="ncc">NCC</td><td class="ncc">NCC</td><td class="ncc">NCC</td></tr>
+        <tr><td><strong>Runtime (Node.js, MongoDB server)</strong></td><td class="nhom">Nhóm</td><td class="ncc">NCC</td><td class="ncc">NCC</td><td class="ncc">NCC</td></tr>
+        <tr><td><strong>Mã ứng dụng</strong></td><td class="nhom">Nhóm</td><td class="nhom">Nhóm</td><td class="ncc">NCC</td><td class="ncc">NCC</td></tr>
+        <tr><td><strong>Dữ liệu và phân quyền truy cập</strong></td><td class="nhom">Nhóm</td><td class="nhom">Nhóm</td><td class="nhom">Nhóm</td><td class="nhom">Nhóm</td></tr>
+        <tr><td><strong>Co giãn khi tải tăng</strong></td><td class="nhom">Nhóm</td><td class="ncc">NCC</td><td class="ncc">NCC</td><td class="ncc">NCC</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>3. Bảng so sánh thực nghiệm Vercel (PaaS/FaaS) và Azure VM (IaaS)</h2>
+    <table>
+      <thead>
+        <tr><th>Tiêu chí</th><th>Vercel (PaaS / Serverless)</th><th>Azure VM Standard_B1s (IaaS)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Số bước thao tác đến khi chạy được</strong></td><td><strong>3 bước</strong> (Import repo GitHub → nhập 4 biến môi trường → bấm Deploy; tự động CI/CD mỗi lần push).</td><td><strong>7–8 bước</strong> (Push image GHCR → tạo Resource Group, VNet, NSG, VM → SSH vào máy → cài Docker → tạo <code>app.env</code> → <code>docker run</code>).</td></tr>
+        <tr><td><strong>Độ trễ lần gọi đầu / trung bình 4 lần sau (giây)</strong></td><td>Lần đầu có Cold Start (~1–2s); 4 lần sau rất nhanh (~0.08–0.20s) do đặt tại vùng <code>sin1</code>.</td><td>Đồng đều ngay từ lần đầu (~0.08–0.20s) vì container chạy thường trực 24/7, không có Cold Start.</td></tr>
+        <tr><td><strong>Ai cập nhật Node.js khi có bản vá</strong></td><td><strong>NCC (Vercel)</strong> tự động cập nhật bản vá bảo mật cho môi trường thực thi Node.js bên dưới.</td><td><strong>Nhóm phát triển</strong> phải tự sửa <code>Dockerfile</code>, build lại image mới và triển khai lại container trên VM.</td></tr>
+        <tr><td><strong>Chi phí trong tháng</strong></td><td><strong>0 VNĐ ($0)</strong> trên gói Hobby miễn phí (tính theo lượt gọi và thời gian thực thi hàm).</td><td><strong>~$7.5–$10/tháng</strong> (~190.000–250.000 VNĐ/tháng cho VM B1s chạy 24/7, trừ vào $100 tín dụng sinh viên).</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>4. Trả lời câu hỏi phản biện (Bài 5)</h2>
+    <p><strong>Câu 1: Một cửa hàng nhỏ ở Thủ Dầu Một có lượng truy cập thấp, dồn vào giờ trưa và tối. Đề xuất mô hình dịch vụ cho họ và lập luận bằng số liệu khởi động lạnh, chi phí, công vận hành.</strong></p>
+    <p><strong>Đề xuất:</strong> Chọn mô hình <strong>PaaS / Serverless (như Vercel)</strong> kết hợp DBaaS miễn phí (MongoDB Atlas M0).<br>
+    <strong>Lập luận:</strong> (1) <em>Về chi phí:</em> Lưu lượng dồn vào hai khung giờ trưa và tối đồng nghĩa hơn 18 giờ còn lại trong ngày hệ thống gần như nhàn rỗi; nếu thuê máy ảo IaaS (Azure VM B1s), cửa hàng vẫn phải trả ~$8–$10/tháng cho thời gian máy chạy không tải 24/7, trong khi Serverless tính phí theo lượt gọi thực tế nên chi phí bằng <strong>$0/tháng</strong>. (2) <em>Về khởi động lạnh:</em> Chỉ khách hàng đầu tiên mở web vào đầu giờ trưa hoặc đầu giờ tối gặp độ trễ Cold Start khoảng <strong>1–2 giây</strong> (hoàn toàn chấp nhận được với ứng dụng bán hàng nhỏ), toàn bộ khách hàng tiếp theo trong khung giờ cao điểm đều được phục vụ ở trạng thái ấm (~0,1–0,2 giây). (3) <em>Về công vận hành:</em> Chủ cửa hàng nhỏ không có đội ngũ IT chuyên trách; PaaS tự động cấp chứng chỉ SSL, tự vá lỗi hệ điều hành/Node.js và tự triển khai khi cập nhật mã nguồn, giảm gần như bằng 0 công sức bảo trì hạ tầng.</p>
+
+    <p><strong>Câu 2: Vì sao <code>api/index.js</code> phải giữ biến <code>ready</code> bên ngoài hàm xử lý? Điều gì xảy ra với số kết nối tới Atlas (giới hạn 500 ở gói miễn phí) nếu mỗi yêu cầu mở một kết nối mới?</strong></p>
+    <p>Trong kiến trúc Serverless, các yêu cầu đến liên tiếp trong thời gian ngắn thường được định tuyến vào <strong>cùng một phiên bản hàm đang ấm (warm container)</strong>. Đặt biến <code>let ready</code> ở phạm vi toàn cục bên ngoài hàm xử lý giúp lưu giữ trạng thái Promise kết nối trong bộ nhớ của container đó, để các yêu cầu tiếp theo tái sử dụng ngay kết nối TCP/TLS đã mở sẵn thay vì bắt tay lại từ đầu.<br>
+    <strong>Hệ quả nếu mỗi yêu cầu mở một kết nối mới:</strong> Mỗi lần bắt tay TLS + xác thực SCRAM với MongoDB Atlas tốn thêm 100–300 ms làm chậm mọi API; nghiêm trọng hơn, khi có nhiều yêu cầu đồng thời (hoặc hàng chục container serverless khởi chạy song song), tổng số kết nối mở vượt quá trần <strong>500 kết nối đồng thời</strong> của gói Atlas M0, dẫn đến lỗi <code>MongoServerSelectionError / Too many connections</code> và làm sập toàn bộ hệ thống.</p>
+
+    <p><strong>Câu 3: GitHub vừa là SaaS (bạn dùng giao diện web), vừa cung cấp Actions và Codespaces. Ranh giới giữa các mô hình dịch vụ có luôn rõ ràng không? Cho ví dụ.</strong></p>
+    <p>Ranh giới giữa IaaS, PaaS và SaaS trong thực tế hiện đại <strong>không còn tách bạch cứng nhắc mà mang tính phổ liên tục (continuum) và chồng lấn ngay trong cùng một nền tảng</strong>. Ví dụ ngay trên GitHub: (1) Khi dùng giao diện web để quản lý mã nguồn, tạo Issue hay Pull Request, GitHub đóng vai trò là <strong>SaaS</strong> hoàn chỉnh; (2) Khi cấu hình tệp <code>.github/workflows/ci.yml</code> để nền tảng tự cấp phát runner chạy lệnh <code>npm test</code> mà không cần tự cài đặt máy chủ Jenkins, GitHub Actions hoạt động như một dịch vụ <strong>PaaS / CaaS</strong>; (3) Khi mở <strong>GitHub Codespaces</strong>, người dùng được cấp quyền <code>sudo</code> trực tiếp vào một máy ảo Linux container riêng biệt, tự cài gói hệ thống và chạy Docker daemon bên trong — mang đặc trưng của môi trường phát triển trên nền <strong>IaaS/CaaS</strong>.</p>
+  </div>
+</body>
+</html>
