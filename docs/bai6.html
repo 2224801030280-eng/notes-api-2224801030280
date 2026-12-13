@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài 6: Giám sát, chịu lỗi và SLO - 2224801030280</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; max-width: 1000px; margin: 0 auto; padding: 24px; color: #1f2937; background: #f9fafb; }
+    h1 { color: #111827; border-bottom: 3px solid #7c3aed; padding-bottom: 10px; }
+    h2 { color: #5b21b6; margin-top: 0; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #d1d5db; padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #f5f3ff; color: #5b21b6; }
+    tr:nth-child(even) { background: #f8fafc; }
+    code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    .nav { margin-bottom: 16px; }
+    .nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="nav"><a href="./index.html">← Bài 1 &amp; 2</a> | <a href="./bai3.html">Bài 3</a> | <a href="./bai4.html">Bài 4</a> | <a href="./bai5.html">Bài 5</a></div>
+  <p><strong>Họ và tên:</strong> Lưu Tấn Lợi — <strong>MSSV:</strong> 2224801030280</p>
+  <h1>Bài 6: Giám sát, chịu lỗi và đảm bảo chất lượng dịch vụ (SLO)</h1>
+
+  <div class="card">
+    <h2>1. Báo cáo SLO và Diễn tập sự cố (MTTD / MTTR)</h2>
+    <p><strong>URL API Production (Vercel):</strong> <a href="https://notes-api-2224801030280-gsop.vercel.app/health" target="_blank">https://notes-api-2224801030280-gsop.vercel.app/health</a></p>
+    <p><strong>Trang trạng thái công khai (UptimeRobot):</strong> <a href="https://stats.uptimerobot.com/mhlo2MSP0A" target="_blank">https://stats.uptimerobot.com/mhlo2MSP0A</a></p>
+    <table>
+      <thead>
+        <tr><th>Chỉ tiêu</th><th>Mục tiêu (SLO)</th><th>Compose (Codespace)</th><th>Vercel (Production)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Độ trễ p95 (k6)</strong></td><td>&lt; 800 ms</td><td><strong>7.9 ms</strong></td><td><strong>46.3 ms</strong></td></tr>
+        <tr><td><strong>Tỉ lệ lỗi (k6)</strong></td><td>&lt; 1%</td><td><strong>0.00%</strong></td><td><strong>0.00%</strong></td></tr>
+        <tr><td><strong>Uptime 24 giờ (UptimeRobot)</strong></td><td>&ge; 99%</td><td>&ndash;</td><td><strong>Xem trên Status Page</strong></td></tr>
+        <tr><td><strong>MTTD sự cố 2 (<code>T1 - T0</code>)</strong></td><td>&le; 10 phút</td><td>&ndash;</td><td><strong>Xem mốc email UptimeRobot (T1 - T0)</strong></td></tr>
+        <tr><td><strong>MTTR sự cố 2 (<code>T2 - T0</code>)</strong></td><td>&le; 15 phút</td><td>&ndash;</td><td><strong>Xem mốc khôi phục /health 200 (T2 - T0)</strong></td></tr>
+      </tbody>
+    </table>
+    <p><strong>Nhật ký mốc thời gian sự cố 2 (Xóa tạm <code>0.0.0.0/0</code> trên MongoDB Atlas):</strong> <code>T0</code> = (mốc xóa trên Atlas) | <code>T1</code> = (mốc email UptimeRobot) | <code>T2</code> = (mốc /health về 200).</p>
+  </div>
+
+  <div class="card">
+    <h2>2. Trả lời câu hỏi phản biện (Bài 6)</h2>
+    <p><strong>Câu 1: Chu kỳ 5 phút của UptimeRobot miễn phí đặt giới hạn dưới nào cho MTTD? Muốn phát hiện trong 1 phút thì phải trả giá gì?</strong></p>
+    <p>Với chu kỳ kiểm tra (polling interval) 5 phút và sự cố xảy ra ngẫu nhiên trong khoảng giữa hai lần quét, thời gian trung bình để phát hiện là <strong>2,5 phút</strong> và trường hợp xấu nhất (sự cố xảy ra ngay sau một lần quét vừa thành công) là tối thiểu <strong>5 phút</strong> (chưa kể thời gian xác nhận lại và độ trễ gửi email). Do đó, gói miễn phí không thể đảm bảo cam kết phát hiện sự cố dưới 5 phút một cách ổn định.<br>
+    <strong>Chi phí để rút ngắn xuống 1 phút:</strong> (1) <em>Chi phí tài chính:</em> Phải nâng cấp gói trả phí (chu kỳ 30–60 giây); (2) <em>Chi phí tài nguyên &amp; vận hành:</em> Số lượng yêu cầu <code>/health</code> tăng gấp 5 lần (tăng lượt gọi serverless trên Vercel và lượt ping cơ sở dữ liệu trên Atlas), đồng thời tăng nguy cơ cảnh báo giả (alert fatigue) khi mạng chỉ chập chờn ngắn hạn.</p>
+
+    <p><strong>Câu 2: Vì sao <code>/health</code> chỉ kiểm tra MongoDB mà không gọi Supabase? Nếu kiểm tra mọi phụ thuộc thì có rủi ro gì?</strong></p>
+    <p>MongoDB Atlas là <strong>phụ thuộc lõi (hard dependency)</strong> — nếu mất MongoDB, toàn bộ chức năng đăng nhập, xác thực và CRUD ghi chú đều tê liệt nên <code>/health</code> bắt buộc phải báo <code>503</code>. Ngược lại, Supabase Storage chỉ là <strong>phụ thuộc thứ cấp (soft dependency)</strong> phục vụ riêng tính năng đính kèm tệp.<br>
+    <strong>Rủi ro khi kiểm tra mọi phụ thuộc trong <code>/health</code>:</strong> (1) <em>Suy giảm dây chuyền (cascading failure):</em> Chỉ cần Supabase tạm dừng hoặc bảo trì, toàn bộ API sẽ báo <code>503</code> khiến bộ cân bằng tải ngắt lưu lượng khỏi cả hệ thống dù người dùng vẫn đọc/ghi chú bình thường; (2) <em>Tăng độ trễ và chạm hạn mức API:</em> Gọi nhiều dịch vụ bên ngoài trong mỗi chu kỳ health check làm chậm phản hồi, tốn quota miễn phí và dễ gây timeout giả.</p>
+
+    <p><strong>Câu 3: Thử lại có lùi thời gian (exponential backoff) giúp gì khi Atlas chập chờn, và gây hại gì khi hàng nghìn phiên bản cùng thử lại một lúc? Đề xuất cải tiến.</strong></p>
+    <p><strong>Lợi ích khi Atlas chập chờn:</strong> Khi cụm MongoDB chuyển đổi nút Primary (failover mất vài giây) hoặc nghẽn mạng ngắn hạn, lùi thời gian theo lũy thừa (1s → 2s → 4s → 8s) giúp tránh xả kết nối liên tục, tạo khoảng thở để cụm phục hồi và tự kết nối lại thành công mà không làm sập tiến trình.<br>
+    <strong>Tác hại ở quy mô lớn (Thundering Herd / Retry Storm):</strong> Nếu hàng nghìn container/hàm serverless cùng gặp lỗi tại cùng thời điểm <code>T</code>, tất cả sẽ cùng ngủ đúng 1s, cùng tỉnh dậy tấn công vào Atlas, cùng thất bại và lặp lại đồng bộ ở mốc 2s, 4s, 8s — tạo các đợt sóng khuếch đại tải làm đánh sập hoàn toàn cơ sở dữ liệu vừa khởi động lại.<br>
+    <strong>Đề xuất cải tiến:</strong> (1) Thêm <strong>nhiễu ngẫu nhiên (Exponential Backoff with Full Jitter)</strong> để rải đều thời điểm thử lại; (2) Kết hợp <strong>Circuit Breaker (ngắt mạch)</strong> để trả lỗi nhanh khi tỉ lệ lỗi vượt ngưỡng; (3) Áp dụng giới hạn ngân sách thử lại (retry budget).</p>
+  </div>
+</body>
+</html>
